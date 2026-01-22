@@ -90,7 +90,17 @@ public class Main {
 
                     for (File resourceFile : FileUtil.listFiles(resourceFolder)) {
                         String allPath = resourceFile.getPath();
-                        String[] path = allPath.split("\\\\");
+                        
+                        // 修复：跨平台路径处理
+                        String[] path;
+                        if (allPath.contains("\\")) {
+                            // Windows路径
+                            path = allPath.split("\\\\");
+                        } else {
+                            // Linux/Unix路径
+                            path = allPath.split("/");
+                        }
+                        
                         if (path.length <= 4) {
                             continue;
                         }
@@ -120,8 +130,24 @@ public class Main {
             List<File> configList = getNamespaceConfigHashMap().get(namespace);
             for (File configFile : configList) {
                 String allPath = configFile.getPath();
-                String configFolderPath = allPath.split("\\\\")[2];
-                String path = allPath.substring(allPath.lastIndexOf(configFolderPath) + configFolderPath.length());
+                
+                // 修复：跨平台路径处理
+                String configFolderPath = null;
+                String path = null;
+                
+                for (String folderName : getConfigFolderNameList()) {
+                    int index = allPath.indexOf(folderName);
+                    if (index != -1) {
+                        configFolderPath = folderName;
+                        path = allPath.substring(index + folderName.length());
+                        break;
+                    }
+                }
+                
+                if (configFolderPath == null) {
+                    System.out.println("警告: 无法识别配置文件夹路径: " + allPath);
+                    continue;
+                }
 
                 Path outPath = new File(configFolder, path).toPath();
                 Files.createDirectories(outPath.getParent());
@@ -151,8 +177,24 @@ public class Main {
             List<File> configList = getNamespaceConfigHashMap().get(namespace);
             for (File configFile : configList) {
                 String allPath = configFile.getPath();
-                String configFolderPath = allPath.split("\\\\")[2];
-                String path = allPath.substring(allPath.lastIndexOf(configFolderPath) + configFolderPath.length());
+                
+                // 修复：跨平台路径处理
+                String configFolderPath = null;
+                String path = null;
+                
+                for (String folderName : getConfigFolderNameList()) {
+                    int index = allPath.indexOf(folderName);
+                    if (index != -1) {
+                        configFolderPath = folderName;
+                        path = allPath.substring(index + folderName.length());
+                        break;
+                    }
+                }
+                
+                if (configFolderPath == null) {
+                    System.out.println("警告: 无法识别配置文件夹路径: " + allPath);
+                    continue;
+                }
 
                 Path outPath = new File(configFolder, path).toPath();
                 Files.createDirectories(outPath.getParent());
@@ -183,9 +225,25 @@ public class Main {
             List<File> resourceList = getNamespaceResourceHashMap().get(namespace);
             for (File resourceFile : resourceList) {
                 String allPath = resourceFile.getPath();
-                String path = allPath.substring(allPath.indexOf(allPath.split("\\\\")[3]));
-                if (!path.startsWith("assets\\")) {
-                    path = "assets\\" + path;
+                String path;
+                
+                // 修复：跨平台路径处理
+                String[] pathParts;
+                if (allPath.contains("\\")) {
+                    // Windows路径
+                    pathParts = allPath.split("\\\\");
+                } else {
+                    // Linux/Unix路径
+                    pathParts = allPath.split("/");
+                }
+                
+                if (pathParts.length < 4) {
+                    continue;
+                }
+                
+                path = allPath.substring(allPath.indexOf(pathParts[3]));
+                if (!path.startsWith("assets\\") && !path.startsWith("assets/")) {
+                    path = allPath.contains("\\") ? "assets\\" + path : "assets/" + path;
                 }
 
                 Path outPath = new File(resourcepackFolder, path).toPath();
@@ -224,8 +282,24 @@ public class Main {
                 List<File> resourceList = getNamespaceResourceHashMap().get(namespace);
                 for (File resourceFile : resourceList) {
                     String allPath = resourceFile.getPath();
-                    String path = allPath.substring(allPath.indexOf(allPath.split("\\\\")[3]));
-                    if (!path.contains("textures\\")) {
+                    
+                    // 修复：跨平台路径处理
+                    String path;
+                    String[] pathParts;
+                    if (allPath.contains("\\")) {
+                        // Windows路径
+                        pathParts = allPath.split("\\\\");
+                    } else {
+                        // Linux/Unix路径
+                        pathParts = allPath.split("/");
+                    }
+                    
+                    if (pathParts.length < 4) {
+                        continue;
+                    }
+                    
+                    path = allPath.substring(allPath.indexOf(pathParts[3]));
+                    if (!path.contains("textures\\") && !path.contains("textures/")) {
                         continue;
                     }
                     if (!path.endsWith(".png")) {
